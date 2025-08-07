@@ -1,0 +1,81 @@
+local libs = require(game.ReplicatedStorage.Libs)
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local player = Players.LocalPlayer
+local char = player.Character or player.CharacterAdded:Wait()
+local hrp = char:WaitForChild("HumanoidRootPart")
+local scoreVal, scoreUI = libs.CreateScoreGiver("MOVEMENT", Color3.new(1,1,0))
+local forcedSpeed = 9999
+shared.enabled = true
+
+local function rainbowColor(t)
+    return Color3.fromHSV((tick() * 0.1 + t) % 1, 1, 1)
+end
+
+RunService.Heartbeat:Connect(function(dt)
+    if not shared.enabled then return end
+    scoreVal.Value += forcedSpeed * dt
+    scoreUI.Text = "PWNED"
+    local c = rainbowColor(0)
+    scoreUI.TextColor3 = c
+    scoreUI.UIStroke.Color = c:lerp(Color3.new(0,0,0), 0.5)
+end)
+
+local function teleportTo(part)
+    if not shared.enabled then return end
+    local hrp = player.Character and player.Character:FindFirstChild("HumanoidRootPart")
+    if hrp and part and part:IsA("BasePart") then
+        hrp.CFrame = part.CFrame + Vector3.new(0,3,0)
+    end
+end
+
+local function runBeacons()
+    if not shared.enabled then return end
+    local beaconModel = workspace:FindFirstChild("Beacons")
+    if not beaconModel then return end
+    local parts = {}
+    for _, part in ipairs(beaconModel:GetDescendants()) do
+        if part:IsA("BasePart") and part.Name == "Part" then
+            table.insert(parts, part)
+        end
+    end
+    if #parts > 0 then
+        teleportTo(parts[math.random(1,#parts)])
+    end
+end
+
+task.spawn(function()
+    while true do
+        if shared.enabled then
+            pcall(runBeacons)
+        end
+        task.wait(0.01)
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if not shared.enabled then return end
+    for _, obj in ipairs(workspace:GetChildren()) do
+        if obj.Name == "SHAME" then
+            obj:Destroy()
+        end
+    end
+end)
+
+wait(1)
+
+game:GetService("Players").LocalPlayer.PlayerGui.TIMER.anymore:GetPropertyChangedSignal("Visible"):Connect(function()
+    if not shared.enabled then return end
+    if game:GetService("Players").LocalPlayer.PlayerGui.TIMER.anymore.Visible then
+        firesignal(game:GetService("Players").LocalPlayer.PlayerGui.TIMER.anymore.y.MouseButton1Click)
+        wait(0.01)
+        firesignal(game:GetService("Players").LocalPlayer.PlayerGui.TIMER.CHOICE.TIME.MouseButton1Click)
+    end
+end)
+
+game:GetService("UserInputService").InputBegan:Connect(function(input, gameProcessed)
+    if not shared.enabled then return end
+    if not gameProcessed and input.KeyCode == Enum.KeyCode.F3 then
+        firesignal(game:GetService("Players").LocalPlayer.PlayerGui.TIMER.sure.y.MouseButton1Click)
+    end
+end)
